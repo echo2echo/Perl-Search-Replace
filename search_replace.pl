@@ -4,48 +4,34 @@
 # Perl Script to Find and Replace Text Across Multiple Files and Sub Directories
 # By Joel Rader echophotographic@gmail.com
 
-# This script is sensitive to special characters in the $replace and $replace_with variables, Careful.
-
 use warnings;
 use strict;
 use diagnostics;
 
-my $file = "";
+# Pass two literal strings or edit the example values below.
+die "Usage: $0 [SEARCH REPLACEMENT]\n" if @ARGV && @ARGV != 2;
+my ($replace, $replace_with) = @ARGV ? @ARGV : ('mispeled word', 'misspelled word');
+die "Search text cannot be empty.\n" unless length $replace;
+
+# Change the name pattern to select other files, e.g. "*.html".
+my $command = 'find . -type f -name "testMeFirst.html" -print0';
+my @output = split /\0/, `$command`;
 my $count = 0;
 
-
-# find command below is now set to work with file "testMeFirst.html" for testing. Change filename to the file(s) you are testing.
-# You may need to adjust permissions of this script, the "testMeFirst.html" file or your own file(s) for this script to run... 
-# As an example the find command below will get a list of all files ending in "html" if $command is set to (find . -name  "*.html")  excluding those without permission. You could also set $command = 'find . -name  "*.*htm*"'; to include .htm, .shtml and .html files.
-# This script will skip updating files without permission
-
-my $command = 'find . -name "testMeFirst.html"';
-my @output = `$command`;
-
-foreach(@output)
+foreach my $file (@output)
 {
-	my $lines = "";
-	$file = $_;
+	open(my $in, '<', $file) or die "Can't open $file: $!\n";
+	my $lines = do { local $/; <$in> };
+	close($in) or die "Can't close $file: $!\n";
 
-	open(FILE, $file) or die "Can\'t open $_\n";
-	while (<FILE>)
+	if ($lines =~ s/\Q$replace\E/$replace_with/g)
 	{
-		$lines .= $_;
-	}
-	close(FILE);
- 	
-	# Make changes here, the next two lines. Be careful with special characters.
-	my $replace = "mispeled word";
-        my $replace_with = "misspelled word";
-
-	if($lines =~ s/$replace/$replace_with/g)
-	{	
-		open(NEWFILE, ">$file") or die "Can\'t open $_\n";
-		print NEWFILE $lines;
-		close(NEWFILE);
+		open(my $out, '>', $file) or die "Can't open $file: $!\n";
+		print {$out} $lines or die "Can't write $file: $!\n";
+		close($out) or die "Can't close $file: $!\n";
 		$count += 1;
-		print "$file";
+		print "$file\n";
 	}
 }
 
- print "$count file(s) updated.\n";
+print "$count file(s) updated.\n";
