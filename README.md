@@ -2,26 +2,29 @@
 
 This script, and one liner, can be used to find and replace text in a single file or an entire website.
 
-Be careful with this script, especially when using special characters.
+The script edits files in place. Try it on a copy first.
 
-The find command is originally set to work with file "testMeFirst.html" for testing.
+By default, the script looks for files named `testMeFirst.html` in the current
+directory and its subdirectories. To select other files, change just the name
+pattern in `$command`, for example to `"*.html"`. Keep `-print0` so file names
+with spaces or newlines reach the script intact.
 
-You may need to adjust permissions of this script, the "testMeFirst.html" file, or your own file(s) for this script to run.
+Pass the search text and replacement as two arguments. Both are literal strings.
+Single quotes in a POSIX shell keep characters such as `$`, `*`, and `\` intact.
 
-      sudo chmod 755 search_replace.pl
+    perl search_replace.pl 'price[0] + tax' 'total: $5.00'
+    perl search_replace.pl 'user@example.org' 'other@example.org'
+    perl search_replace.pl 'remove this' ''
 
-if $command is set to find "*.html" the command will execute on all files ending in "html"  excluding those without permission.
+The last example deletes the matched text. An empty search string is rejected.
+Without arguments the script runs the original spelling example. You can also
+edit the two example values in the script.
 
-Change the $replace variable to the text you wish to replace... such as a spelling error.
+    perl search_replace.pl
 
-Change the $replace_with variable with the text you would like to overwrite the $replace variable... such as a corrected spelling.
+For a regular expression, use Perl's substitution operator directly. This
+example runs on all HTML files in the current directory and its subdirectories.
 
-To run the script...
-            
-     ./search_replace.pl
-
-Also, here is a perl one liner with basically the same functionality as search_replace.pl. It also works in the current directory and all sub directories. The one liner below makes a substitution on all html files (*.html) 
-     
-      perl -p -i -e 's/mispeled/misspelled/g' `find . -name "*.html"`
+    find . -type f -name '*.html' -exec perl -p -i -e 's/mispeled/misspelled/g' {} +
 
 Be careful out there!
